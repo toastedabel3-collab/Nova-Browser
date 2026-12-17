@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#101827" />
+<title>Nova Browser</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--panel3:#1d2d47;--line:#2a3b55;--text:#edf4ff;--muted:#9fb0c8;--blue:#65a8ff;--blue2:#317fe8;--green:#36c995;--red:#ff7185;--shadow:0 18px 50px rgba(0,0,0,.35)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer;color:inherit}
+  .app{height:100%;min-height:580px;display:flex;flex-direction:column;background:radial-gradient(1100px 420px at 65% -15%,#20395c 0%,transparent 60%),var(--bg)}
+  .titlebar{height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(10,17,29,.86);flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.6px}.brand-mark{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#79c4ff,#4779f5);display:grid;place-items:center;color:#061426;font-size:14px;box-shadow:0 0 22px #4e8cff55}
+  .title-note{color:var(--muted);font-size:12px}.spacer{flex:1}
+  .window-dot{height:9px;width:9px;border-radius:50%;background:#60718a}.window-dot:nth-child(2){background:#e6b85c}.window-dot:nth-child(3){background:#52c89b}
+  .tabstrip{height:46px;display:flex;align-items:end;gap:6px;padding:0 12px;background:rgba(13,22,36,.92);border-bottom:1px solid var(--line);flex-shrink:0;overflow-x:auto}
+  .tab{height:36px;min-width:130px;max-width:220px;padding:0 11px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:#142137;color:#afc0d7;display:flex;align-items:center;gap:8px;position:relative;flex:0 1 190px}
+  .tab.active{background:var(--panel);color:var(--text);border-color:var(--line)}.tab-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}.tab-close{border:0;background:transparent;color:#8fa2bc;border-radius:5px;padding:1px 5px}.tab-close:hover{background:#344863;color:white}.new-tab{height:31px;width:32px;margin-bottom:3px;border:1px solid var(--line);background:#16243a;border-radius:9px;color:#bcd0ec;font-size:20px}
+  .toolbar{display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+  .icon-btn{width:34px;height:34px;border:1px solid transparent;border-radius:10px;background:transparent;color:#a9bbd3;display:grid;place-items:center;font-size:16px}.icon-btn:hover,.icon-btn.active{background:#223653;border-color:#304968;color:white}.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+  .address-wrap{height:38px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #314866;border-radius:13px;background:#0d1728;flex:1;min-width:100px;box-shadow:inset 0 1px 2px #0005}.lock{color:#66d6a8;font-size:13px}.address{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#eff6ff}.address::placeholder{color:#7387a4}.toolbar select{height:34px;background:#17263d;border:1px solid var(--line);border-radius:9px;color:#dce9fb;padding:0 8px;max-width:145px}
+  .main{flex:1;min-height:0;position:relative}.page{height:100%;overflow:auto;display:none}.page.active{display:block}.web-page{height:100%;display:none;position:relative;background:#fff}.web-page.active{display:block}.web-frame{height:100%;width:100%;border:0;background:#fff}.frame-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0c1626;color:var(--text);padding:24px;text-align:center}.frame-overlay.show{display:flex}.overlay-card{max-width:500px;padding:30px;border:1px solid var(--line);border-radius:20px;background:#142238;box-shadow:var(--shadow)}.overlay-card h2{margin:0 0 8px}.overlay-card p{color:var(--muted);line-height:1.6}.primary,.secondary,.danger{border:0;border-radius:10px;padding:10px 14px;font-weight:700}.primary{background:linear-gradient(135deg,#63b5ff,#3979ed);color:#06172d}.secondary{background:#263c5b;color:#e8f2ff;border:1px solid #3a5272}.danger{background:#4b2635;color:#ffdce3;border:1px solid #743347}.primary:hover{filter:brightness(1.08)}.secondary:hover{background:#304a6e}
+  .home{max-width:1050px;margin:0 auto;padding:clamp(22px,5vw,60px) 22px 40px}.hero{text-align:center;padding:clamp(20px,5vh,58px) 0 30px}.hero-logo{width:70px;height:70px;margin:0 auto 18px;border-radius:23px;display:grid;place-items:center;font-size:36px;font-weight:900;color:#07152a;background:linear-gradient(135deg,#9bd9ff,#5487ff);box-shadow:0 15px 50px #428cff44}.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 10px;letter-spacing:-1.4px}.gradient{background:linear-gradient(90deg,#9cdaff,#6d91ff,#9cdaff);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:15px;margin:0 0 24px}.searchbox{max-width:710px;height:54px;padding:5px 7px 5px 18px;display:flex;gap:10px;margin:0 auto;border:1px solid #385578;border-radius:16px;background:#101d31;box-shadow:0 12px 38px #0005}.searchbox input{background:transparent;outline:0;border:0;color:#fff;flex:1;min-width:0}.searchbox button{width:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#68baff,#3e7ef3);color:#06152a;font-size:18px;font-weight:bold}.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}.section-head h2{font-size:15px;margin:0}.section-head span{color:var(--muted);font-size:12px}.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.quick-card,.feature-card,.panel{background:linear-gradient(145deg,#17263c,#111d30);border:1px solid var(--line);border-radius:16px}.quick-card{padding:16px;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:12px;transition:.15s}.quick-card:hover{transform:translateY(-2px);border-color:#609bdc;background:#1b2f4d}.quick-icon{width:36px;height:36px;display:grid;place-items:center;background:#263d60;border-radius:12px;color:#9fd1ff;font-size:17px}.quick-card small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.feature-card{padding:17px}.feature-card .symbol{font-size:22px;margin-bottom:9px}.feature-card strong{display:block;margin-bottom:4px}.feature-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+  .content{max-width:1100px;margin:0 auto;padding:28px 22px 48px}.page-title{display:flex;align-items:center;gap:12px;margin-bottom:20px}.page-title .bigicon{width:44px;height:44px;border-radius:14px;background:#25436a;display:grid;place-items:center;color:#9fd4ff;font-size:21px}.page-title h1{margin:0;font-size:25px}.page-title p{margin:2px 0 0;color:var(--muted);font-size:12px}.panel{padding:18px;margin-bottom:14px}.panel h2{font-size:15px;margin:0 0 12px}.field-row{display:flex;gap:8px;flex-wrap:wrap}.field-row input{flex:1;min-width:180px;height:40px;padding:0 12px;border-radius:10px;border:1px solid #344b69;background:#0e192a;color:#fff;outline:0}.muted{color:var(--muted)}.empty{padding:38px 16px;text-align:center;color:var(--muted)}.empty .empty-icon{font-size:32px;margin-bottom:8px}.download-list,.bookmark-list{display:flex;flex-direction:column;gap:9px}.download-item,.bookmark-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid #293d58;background:#111e31}.file-icon{width:38px;height:38px;border-radius:11px;background:#253e5e;display:grid;place-items:center;color:#a8d5ff;font-size:17px;flex-shrink:0}.item-info{min-width:0;flex:1}.item-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-info small{color:var(--muted);font-size:11px}.item-actions{display:flex;gap:6px}.mini-btn{border:1px solid #344b69;background:#1d304b;border-radius:8px;color:#dceaff;padding:6px 9px;font-size:12px}.mini-btn:hover{background:#2b4568}.danger-text{color:#ff9aaa}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:14px}.note-area{width:100%;min-height:360px;resize:vertical;padding:17px;border-radius:12px;border:1px solid #344b69;background:#0d1829;color:#edf4ff;outline:0;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}.note-tools,.editor-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}.stat{font-size:12px;color:var(--muted)}.editor{min-height:370px;padding:22px;background:#fff;color:#202a38;border-radius:10px;outline:0;line-height:1.6;box-shadow:inset 0 0 0 1px #d7dce4}.editor:focus{box-shadow:inset 0 0 0 2px #6caeff}.editor h1,.editor h2{color:#14243b}.editor-tools button,.editor-tools select{border:1px solid #334a67;border-radius:8px;background:#1a2a42;color:#e9f3ff;padding:7px 9px}.editor-tools button:hover{background:#2b466b}.editor-tools .tool-sep{width:1px;height:24px;background:#3a4d67;margin:0 2px}.editor-shell{background:#dfe5ed;border-radius:13px;padding:12px}.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.statusbar{height:25px;display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid var(--line);background:#0c1524;color:#8094b0;font-size:11px;flex-shrink:0}.statusbar .status-good{color:#6bdcb2}.toast{position:fixed;right:20px;bottom:42px;z-index:100;background:#1d304a;border:1px solid #456284;color:white;padding:11px 15px;border-radius:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+  @media(max-width:760px){.title-note{display:none}.toolbar{gap:3px;padding:8px}.toolbar select{max-width:105px}.split{grid-template-columns:1fr}.split .panel:last-child{order:-1}.tab{min-width:112px;flex-basis:140px}.content{padding:20px 14px}.home{padding-left:15px;padding-right:15px}.item-actions{flex-direction:column}.statusbar span:nth-child(2),.statusbar span:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand"><div class="brand-mark">N</div><span>NOVA BROWSER</span></div>
+    <span class="title-note">A clean space for browsing, downloads & writing</span>
+    <div class="spacer"></div><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span>
+  </header>
+  <nav class="tabstrip" id="tabstrip" aria-label="Browser tabs"></nav>
+  <div class="toolbar">
+    <button class="icon-btn" id="backBtn" title="Back" aria-label="Back">←</button>
+    <button class="icon-btn" id="forwardBtn" title="Forward" aria-label="Forward">→</button>
+    <button class="icon-btn" id="reloadBtn" title="Reload" aria-label="Reload">↻</button>
+    <button class="icon-btn" id="homeBtn" title="Home" aria-label="Home">⌂</button>
+    <div class="address-wrap"><span class="lock">●</span><input id="address" class="address" autocomplete="off" spellcheck="false" placeholder="Search Google or enter a website address"/><button class="icon-btn" id="goBtn" title="Go">➜</button></div>
+    <select id="searchEngine" aria-label="Search engine" title="Search engine"><option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option></select>
+    <button class="icon-btn" id="externalBtn" title="Open current website in a new browser tab">↗</button>
+    <button class="icon-btn" id="bookmarkBtn" title="Bookmark this page">☆</button>
+    <button class="icon-btn" id="bookmarksBtn" title="View bookmarks">★</button>
+    <button class="icon-btn" id="notepadBtn" title="Open Notepad">▤</button>
+    <button class="icon-btn" id="wordBtn" title="Open Word editor">▣</button>
+    <button class="icon-btn" id="downloadsBtn" title="Downloads">⇩</button>
+  </div>
+  <main class="main" id="main">
+    <section class="page active" data-page="home" id="homePage">
+      <div class="home">
+        <div class="hero"><div class="hero-logo">N</div><h1>Explore the web with <span class="gradient">Nova</span></h1><p>Your browser workspace for searching, saving files, and creating things.</p>
+          <form class="searchbox" id="homeSearch"><input id="homeSearchInput" placeholder="Search the web or type a website address…" autocomplete="off"/><button type="submit" aria-label="Search">⌕</button></form>
+        </div>
+        <div class="section-head"><h2>Quick access</h2><span>Your shortcuts</span></div>
+        <div class="quick-grid">
+          <a class="quick-card" href="https://www.google.com" data-url="https://www.google.com"><span class="quick-icon">G</span><span>Google<small>Search the web</small></span></a>
+          <a class="quick-card" href="https://www.youtube.com" data-url="https://www.youtube.com"><span class="quick-icon">▶</span><span>YouTube<small>Videos & channels</small></span></a>
+          <a class="quick-card" href="https://www.wikipedia.org" data-url="https://www.wikipedia.org"><span class="quick-icon">W</span><span>Wikipedia<small>Explore knowledge</small></span></a>
+          <a class="quick-card" href="https://www.bing.com" data-url="https://www.bing.com"><span class="quick-icon">B</span><span>Bing<small>Search and discover</small></span></a>
+        </div>
+        <div class="section-head"><h2>Your tools</h2><span>Use the toolbar shortcuts or open a tool below</span></div>
+        <div class="feature-grid">
+          <div class="feature-card"><div class="symbol">⇩</div><strong>Download center</strong><p>Keep a list of downloads started from Nova, and create files from your notes and documents.</p><button class="mini-btn" data-tool="downloads">Open downloads →</button></div>
+          <div class="feature-card"><div class="symbol">▤</div><strong>Notepad</strong><p>Write quick notes, autosave them on this device, then copy or export as a text file.</p><button class="mini-btn" data-tool="notepad">Open notepad →</button></div>
+          <div class="feature-card"><div class="symbol">▣</div><strong>Word-style editor</strong><p>Format documents with headings, lists, bold, italics and alignment. Export an editable HTML or Word-compatible file.</p><button class="mini-btn" data-tool="word">Open editor →</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="page" data-page="downloads" id="downloadsPage"><div class="content">
+      <div class="page-title"><div class="bigicon">⇩</div><div><h1>Download center</h1><p>Files created or download links started from this Nova page.</p></div></div>
+      <div class="panel"><h2>Start a download from a URL</h2><div class="field-row"><input id="downloadUrl" placeholder="https://example.com/file.zip"/><button class="primary" id="startDownload">Start download ↗</button></div><p class="muted" style="font-size:12px;margin:10px 0 0">Nova will hand the link to your browser. Some sites require a sign-in or may open the file instead of downloading it.</p></div>
+      <div class="panel"><div class="section-head" style="margin:0 0 12px"><h2>Recent downloads</h2><button class="mini-btn" id="clearDownloads">Clear list</button></div><div class="download-list" id="downloadList"></div></div>
+    </div></section>
+    <section class="page" data-page="notepad" id="notepadPage"><div class="content">
+      <div class="page-title"><div class="bigicon">▤</div><div><h1>Notepad</h1><p>Your notes autosave in this browser on this device.</p></div></div>
+      <div class="split"><div class="panel"><div class="note-tools"><button class="secondary" id="newNote">New note</button><button class="secondary" id="copyNote">Copy all</button><button class="secondary" id="pasteNote">Paste</button><button class="primary" id="saveNoteFile">Download .txt</button><label class="mini-btn" for="importNote" style="cursor:pointer">Import .txt</label><input type="file" id="importNote" accept=".txt,text/plain" hidden/></div>
+        <textarea class="note-area" id="noteText" placeholder="Start typing your notes here…"></textarea><div class="section-head" style="margin:10px 0 0"><span class="stat" id="noteStats">0 words · 0 characters</span><span class="stat" id="noteSaved">Saved on this device</span></div></div>
+        <aside class="panel"><h2>Notepad tips</h2><p class="muted">• Your note saves automatically as you type.</p><p class="muted">• Use Copy all to copy the full note.</p><p class="muted">• Paste uses clipboard permission when your browser allows it.</p><p class="muted">• Download .txt makes a file you can open in Notepad or Word.</p><button class="secondary" id="openWord" style="width:100%;margin-top:8px">Open Word-style editor →</button></aside>
+      </div>
+    </div></section>
+    <section class="page" data-page="word" id="wordPage"><div class="content">
+      <div class="page-title"><div class="bigicon">▣</div><div><h1>Word-style editor</h1><p>Create and format a document. Your draft autosaves locally.</p></div></div>
+      <div class="panel">
+        <div class="editor-tools">
+          <button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="underline" title="Underline"><u>U</u></button><span class="tool-sep"></span>
+          <select id="blockFormat" aria-label="Text style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+          <select id="fontSize" aria-label="Font size"><option value="3">Size 12</option><option value="4">Size 14</option><option value="5">Size 18</option><option value="6">Size 24</option><option value="7">Size 32</option></select>
+          <span class="tool-sep"></span><button data-cmd="insertUnorderedList" title="Bulleted list">• List</button><button data-cmd="insertOrderedList" title="Numbered list">1. List</button><button data-cmd="justifyLeft" title="Align left">☰</button><button data-cmd="justifyCenter" title="Center">≡</button><button data-cmd="justifyRight" title="Align right">☷</button><button data-cmd="removeFormat" title="Clear formatting">Tx</button><button data-cmd="undo" title="Undo">↶</button><button data-cmd="redo" title="Redo">↷</button>
+        </div>
+        <div class="editor-shell"><div id="wordEditor" class="editor" contenteditable="true" spellcheck="true"><h1>My document</h1><p>Start writing here. Select text and use the toolbar to format it.</p></div></div>
+        <div class="editor-actions"><button class="secondary" id="copyDoc">Copy text</button><button class="secondary" id="pasteDoc">Paste</button><button class="primary" id="downloadDoc">Download Word file (.doc)</button><button class="secondary" id="downloadHtml">Export HTML</button><button class="secondary" id="clearDoc">New document</button></div>
+      </div>
+    </div></section>
+    <section class="page" data-page="bookmarks" id="bookmarksPage"><div class="content">
+      <div class="page-title"><div class="bigicon">☆</div><div><h1>Bookmarks</h1><p>Your saved pages on this device.</p></div></div>
+      <div class="panel"><div class="bookmark-list" id="bookmarkList"></div></div>
+    </div></section>
+    <section class="web-page" data-page="web" id="webPage"><iframe class="web-frame" id="webFrame" title="Website view" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="frame-overlay" id="frameOverlay"><div class="overlay-card"><div style="font-size:34px;margin-bottom:10px">↗</div><h2>This site may not allow embedding</h2><p>Some websites block being displayed inside another page for security reasons. You can still open the website directly in a new browser tab.</p><button class="primary" id="openExternal">Open in new tab ↗</button> <button class="secondary" id="returnHome">Back to Nova home</button></div></div></section>
+  </main>
+  <footer class="statusbar"><span>● <span class="status-good">Nova ready</span></span><span id="statusText">New tab</span><span class="spacer"></span><span>Local workspace</span><span>Version 1.0</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STORE = {notes:'nova_notes_v1', doc:'nova_doc_v1', bookmarks:'nova_bookmarks_v1', downloads:'nova_downloads_v1', engine:'nova_engine_v1'};
+  let tabs = [];
+  let activeId = null;
+  let nextTabId = 1;
+  let toastTimer;
+  let currentExternalUrl = '';
+  let docSaveTimer;
+
+  function safeLoad(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } }
+  function safeSave(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { showToast('Could not save: browser storage may be full or disabled.'); } }
+  function showToast(message) { const t = $('toast'); t.textContent = message; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+  function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function prettyUrl(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
+  function normalizeInput(value) {
+    const text = value.trim(); if (!text) return '';
+    if (/^(https?:\/\/|file:|about:)/i.test(text)) return text;
+    if (/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(text) && !/\s/.test(text)) return 'https://' + text;
+    const engine = $('searchEngine').value;
+    const base = engine === 'bing' ? 'https://www.bing.com/search?q=' : engine === 'ddg' ? 'https://duckduckgo.com/?q=' : 'https://www.google.com/search?q=';
+    return base + encodeURIComponent(text);
+  }
+  function newTab(url = 'nova:home', activate = true) {
+    const tab = {id:nextTabId++, url, title:url === 'nova:home' ? 'New tab' : prettyUrl(url), history:[url], index:0};
+    tabs.push(tab); if (activate) activeId = tab.id; renderTabs(); if (activate) renderActive(); return tab;
+  }
+  function activeTab() { return tabs.find(t => t.id === activeId); }
+  function pageFor(url) { if (url === 'nova:home') return 'home'; if (url.startsWith('nova:')) return url.slice(5); return 'web'; }
+  function renderTabs() {
+    const strip = $('tabstrip'); strip.replaceChildren();
+    tabs.forEach(tab => {
+      const el = document.createElement('div'); el.className = 'tab' + (tab.id === activeId ? ' active' : '');
+      const label = document.createElement('button'); label.className = 'tab-title'; label.textContent = tab.title; label.title = tab.url; label.addEventListener('click', () => { activeId = tab.id; renderTabs(); renderActive(); });
+      const close = document.createElement('button'); close.className = 'tab-close'; close.textContent = '×'; close.title = 'Close tab'; close.addEventListener('click', e => { e.stopPropagation(); closeTab(tab.id); });
+      el.append(label, close); strip.append(el);
+    });
+    const add = document.createElement('button'); add.className = 'new-tab'; add.textContent = '+'; add.title = 'New tab (Ctrl+T)'; add.addEventListener('click', () => newTab()); strip.append(add);
+  }
+  function closeTab(id) {
+    const index = tabs.findIndex(t => t.id === id); if (index < 0) return;
+    tabs.splice(index,1);
+    if (!tabs.length) newTab(); else if (activeId === id) { activeId = tabs[Math.max(0,index-1)].id; renderTabs(); renderActive(); } else renderTabs();
+  }
+  function showPage(name) {
+    document.querySelectorAll('.page,.web-page').forEach(p => p.classList.toggle('active', p.dataset.page === name));
+  }
+  function updateToolbar() {
+    const tab = activeTab(); if (!tab) return;
+    $('address').value = tab.url === 'nova:home' || tab.url.startsWith('nova:') ? '' : tab.url;
+    $('backBtn').disabled = tab.index <= 0; $('forwardBtn').disabled = tab.index >= tab.history.length - 1;
+    $('bookmarkBtn').classList.toggle('active', isBookmarked(tab.url));
+    $('statusText').textContent = tab.url === 'nova:home' ? 'Nova home' : tab.url.startsWith('nova:') ? tab.url.slice(5) : prettyUrl(tab.url);
+  }
+  function renderActive() {
+    const tab = activeTab(); if (!tab) return;
+    const page = pageFor(tab.url); showPage(page);
+    if (page === 'web') {
+      currentExternalUrl = tab.url; $('webFrame').src = tab.url; $('frameOverlay').classList.remove('show');
+      // Browsers do not expose a reliable event when a remote site refuses iframe embedding.
+      // Keep the external-open action available in the toolbar and overlay button.
+      $('webFrame').onerror = () => $('frameOverlay').classList.add('show');
+    }
+    updateToolbar(); renderDownloads(); renderBookmarks();
+  }
+  function navigate(url, addHistory = true) {
+    if (!url) return; const tab = activeTab() || newTab();
+    tab.url = url; tab.title = url === 'nova:home' ? 'New tab' : url.startsWith('nova:') ? ({downloads:'Downloads',notepad:'Notepad',word:'Word editor',bookmarks:'Bookmarks'}[url.slice(5)] || 'Nova') : prettyUrl(url);
+    if (addHistory) { tab.history = tab.history.slice(0, tab.index + 1); tab.history.push(url); tab.index = tab.history.length - 1; }
+    renderTabs(); renderActive();
+  }
+  function goFromInput(value) { const url = normalizeInput(value); if (!url) return; navigate(url); }
+  function goBack() { const t = activeTab(); if (t && t.index > 0) { t.index--; t.url = t.history[t.index]; t.title = t.url.startsWith('nova:') ? 'Nova' : prettyUrl(t.url); renderTabs(); renderActive(); } }
+  function goForward() { const t = activeTab(); if (t && t.index < t.history.length-1) { t.index++; t.url = t.history[t.index]; t.title = t.url.startsWith('nova:') ? 'Nova' : prettyUrl(t.url); renderTabs(); renderActive(); } }
+  function openExternal(url) { if (!url) return; window.open(url, '_blank', 'noopener,noreferrer'); addDownloadRecord(url, 'link', 'Opened in browser tab'); showToast('Opened link in a new browser tab.'); }
+
+  // Main browser controls
+  $('goBtn').addEventListener('click', () => goFromInput($('address').value));
+  $('address').addEventListener('keydown', e => { if (e.key === 'Enter') goFromInput(e.currentTarget.value); });
+  $('homeBtn').addEventListener('click', () => navigate('nova:home'));
+  $('backBtn').addEventListener('click', goBack); $('forwardBtn').addEventListener('click', goForward);
+  $('reloadBtn').addEventListener('click', () => { const t = activeTab(); if (!t) return; if (t.url.startsWith('nova:')) renderActive(); else { $('webFrame').src = t.url; $('frameOverlay').classList.remove('show'); } });
+  $('downloadsBtn').addEventListener('click', () => navigate('nova:downloads'));
+  $('notepadBtn').addEventListener('click', () => navigate('nova:notepad'));
+  $('wordBtn').addEventListener('click', () => navigate('nova:word'));
+  $('bookmarksBtn').addEventListener('click', () => navigate('nova:bookmarks'));
+  $('externalBtn').addEventListener('click', () => { const t=activeTab(); if(t && !t.url.startsWith('nova:')) openExternal(t.url); else showToast('Open a website first.'); });
+  $('bookmarkBtn').addEventListener('click', toggleBookmark);
+  $('homeSearch').addEventListener('submit', e => { e.preventDefault(); goFromInput($('homeSearchInput').value); });
+  document.querySelectorAll('[data-url]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); navigate(a.dataset.url); }));
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => navigate('nova:' + b.dataset.tool)));
+  $('openExternal').addEventListener('click', () => openExternal(currentExternalUrl));
+  $('returnHome').addEventListener('click', () => navigate('nova:home'));
+
+  // Bookmarks
+  function getBookmarks() { const b = safeLoad(STORE.bookmarks, []); return Array.isArray(b) ? b : []; }
+  function isBookmarked(url) { return getBookmarks().some(b => b.url === url); }
+  function toggleBookmark() {
+    const t = activeTab(); if (!t || t.url.startsWith('nova:')) { showToast('Open a website before bookmarking it.'); return; }
+    let list = getBookmarks(); if (isBookmarked(t.url)) { list = list.filter(b => b.url !== t.url); showToast('Bookmark removed.'); } else { list.unshift({url:t.url,title:t.title,added:Date.now()}); showToast('Page bookmarked.'); }
+    safeSave(STORE.bookmarks,list); updateToolbar(); renderBookmarks();
+  }
+  function renderBookmarks() {
+    const list = $('bookmarkList'); if (!list) return; list.replaceChildren(); const items = getBookmarks();
+    if (!items.length) { list.innerHTML = '<div class="empty"><div class="empty-icon">☆</div>No bookmarks yet. Open a website and press the star button.</div>'; return; }
+    items.forEach(item => {
+      const row = document.createElement('div'); row.className = 'bookmark-item';
+      const icon = document.createElement('div'); icon.className = 'file-icon'; icon.textContent = '☆';
+      const info = document.createElement('div'); info.className = 'item-info'; const strong = document.createElement('strong'); strong.textContent = item.title || prettyUrl(item.url); const small = document.createElement('small'); small.textContent = item.url; info.append(strong,small);
+      const actions = document.createElement('div'); actions.className = 'item-actions'; const open = document.createElement('button'); open.className = 'mini-btn'; open.textContent = 'Open'; open.addEventListener('click', () => navigate(item.url)); const del = document.createElement('button'); del.className = 'mini-btn danger-text'; del.textContent = 'Remove'; del.addEventListener('click', () => { safeSave(STORE.bookmarks,getBookmarks().filter(x=>x.url!==item.url)); renderBookmarks(); updateToolbar(); });
+      actions.append(open,del); row.append(icon,info,actions); list.append(row);
+    });
+  }
+
+  // Download center: it records downloads created by Nova or links handed to the browser.
+  function getDownloads() { const d = safeLoad(STORE.downloads, []); return Array.isArray(d) ? d : []; }
+  function addDownloadRecord(name, kind, detail) { const d=getDownloads(); d.unshift({id:Date.now()+Math.random(),name,kind,detail,time:Date.now()}); safeSave(STORE.downloads,d.slice(0,100)); renderDownloads(); }
+  function renderDownloads() {
+    const list = $('downloadList'); if (!list) return; list.replaceChildren(); const items=getDownloads();
+    if (!items.length) { list.innerHTML='<div class="empty"><div class="empty-icon">⇩</div>No downloads listed yet. Files exported from Notepad or the editor will appear here.</div>'; return; }
+    items.forEach(item => {
+      const row=document.createElement('div'); row.className='download-item'; const icon=document.createElement('div'); icon.className='file-icon'; icon.textContent=item.kind==='link'?'↗':'▤';
+      const info=document.createElement('div'); info.className='item-info'; const strong=document.createElement('strong'); strong.textContent=item.name; const small=document.createElement('small'); small.textContent=(item.detail||'Download')+' · '+new Date(item.time).toLocaleString(); info.append(strong,small);
+      const actions=document.createElement('div'); actions.className='item-actions'; if(item.kind==='link'){ const open=document.createElement('button'); open.className='mini-btn'; open.textContent='Open link'; open.addEventListener('click',()=>window.open(item.name,'_blank','noopener,noreferrer')); actions.append(open); }
+      const remove=document.createElement('button'); remove.className='mini-btn danger-text'; remove.textContent='Remove'; remove.addEventListener('click',()=>{safeSave(STORE.downloads,getDownloads().filter(x=>x.id!==item.id));renderDownloads();}); actions.append(remove); row.append(icon,info,actions); list.append(row);
+    });
+  }
+  function startBlobDownload(filename, content, mime, detail) {
+    const blob=new Blob([content],{type:mime}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000); addDownloadRecord(filename,'file',detail||'Created by Nova'); showToast('Download started: '+filename);
+  }
+  $('startDownload').addEventListener('click',()=>{
+    const raw=$('downloadUrl').value.trim(); if(!raw){showToast('Enter a download URL first.');return;} const url=normalizeInput(raw);
+    if(!/^https?:\/\//i.test(url)){showToast('Please enter a web URL beginning with http:// or https://.');return;}
+    addDownloadRecord(url,'link','Download link handed to browser'); window.open(url,'_blank','noopener,noreferrer'); $('downloadUrl').value=''; showToast('Link opened. Check your browser download shelf or Downloads folder.');
+  });
+  $('clearDownloads').addEventListener('click',()=>{safeSave(STORE.downloads,[]);renderDownloads();showToast('Download list cleared.');});
+
+  // Notepad
+  const noteText=$('noteText'); noteText.value=(()=>{try{return localStorage.getItem(STORE.notes)||'';}catch{return '';}})();
+  let noteTimer;
+  function updateNoteStats(){const v=noteText.value;const words=v.trim()?v.trim().split(/\s+/).length:0;$('noteStats').textContent=words+' words · '+v.length+' characters';}
+  noteText.addEventListener('input',()=>{updateNoteStats();$('noteSaved').textContent='Saving…';clearTimeout(noteTimer);noteTimer=setTimeout(()=>{try{localStorage.setItem(STORE.notes,noteText.value);$('noteSaved').textContent='Saved on this device';}catch{$('noteSaved').textContent='Could not save';}},250);});
+  function copyText(text){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(text);}const temp=document.createElement('textarea');temp.value=text;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();let ok=false;try{ok=document.execCommand('copy');}catch{}temp.remove();return ok?Promise.resolve():Promise.reject();}
+  $('copyNote').addEventListener('click',()=>copyText(noteText.value).then(()=>showToast('Note copied to clipboard.')).catch(()=>showToast('Clipboard access was blocked by the browser.')));
+  $('pasteNote').addEventListener('click',async()=>{try{if(!navigator.clipboard?.readText)throw new Error();const text=await navigator.clipboard.readText();const start=noteText.selectionStart,end=noteText.selectionEnd;noteText.setRangeText(text,start,end,'end');noteText.dispatchEvent(new Event('input'));showToast('Pasted from clipboard.');}catch{showToast('Paste was blocked. Click the note and press Ctrl+V instead.');noteText.focus();}});
+  $('newNote').addEventListener('click',()=>{if(noteText.value&&!confirm('Start a new note? Download or copy your current note first if you need it.'))return;noteText.value='';noteText.dispatchEvent(new Event('input'));noteText.focus();});
+  $('saveNoteFile').addEventListener('click',()=>startBlobDownload('nova-notes.txt',noteText.value,'text/plain;charset=utf-8','Notepad export'));
+  $('importNote').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{noteText.value=await file.text();noteText.dispatchEvent(new Event('input'));showToast('Text file imported.');}catch{showToast('Could not read that file.');}e.target.value='';});
+  $('openWord').addEventListener('click',()=>navigate('nova:word')); updateNoteStats();
+
+  // Word-style rich-text editor
+  const editor=$('wordEditor'); const savedDoc=(()=>{try{return localStorage.getItem(STORE.doc);}catch{return null;}})(); if(savedDoc)editor.innerHTML=savedDoc;
+  function saveDoc(){try{localStorage.setItem(STORE.doc,editor.innerHTML);}catch{showToast('Could not save the document locally.');}}
+  editor.addEventListener('input',()=>{clearTimeout(docSaveTimer);docSaveTimer=setTimeout(saveDoc,350);});
+  document.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{editor.focus();document.execCommand(btn.dataset.cmd,false,null);saveDoc();}));
+  $('blockFormat').addEventListener('change',e=>{editor.focus();document.execCommand('formatBlock',false,e.target.value);saveDoc();});
+  $('fontSize').addEventListener('change',e=>{editor.focus();document.execCommand('fontSize',false,e.target.value);saveDoc();});
+  $('copyDoc').addEventListener('click',()=>copyText(editor.innerText).then(()=>showToast('Document text copied.')).catch(()=>showToast('Clipboard access was blocked.')));
+  $('pasteDoc').addEventListener('click',async()=>{editor.focus();try{const text=await navigator.clipboard.readText();document.execCommand('insertText',false,text);saveDoc();showToast('Pasted from clipboard.');}catch{showToast('Paste was blocked. Use Ctrl+V inside the document.');}});
+  $('downloadDoc').addEventListener('click',()=>{const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Nova document</title></head><body>'+editor.innerHTML+'</body></html>';startBlobDownload('nova-document.doc',html,'application/msword;charset=utf-8','Word-compatible document export');});
+  $('downloadHtml').addEventListener('click',()=>{const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Nova document</title></head><body>'+editor.innerHTML+'</body></html>';startBlobDownload('nova-document.html',html,'text/html;charset=utf-8','HTML document export');});
+  $('clearDoc').addEventListener('click',()=>{if(!confirm('Create a new document? Your saved document will be replaced.'))return;editor.innerHTML='<h1>My document</h1><p>Start writing here.</p>';saveDoc();showToast('New document created.');});
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown',e=>{
+    const key=e.key.toLowerCase(); const mod=e.ctrlKey||e.metaKey;
+    if(mod&&key==='l'){e.preventDefault();$('address').focus();$('address').select();}
+    if(mod&&key==='t'){e.preventDefault();newTab();}
+    if(mod&&key==='w'){e.preventDefault();if(tabs.length>1)closeTab(activeId);}
+    if(mod&&key==='r'){e.preventDefault();$('reloadBtn').click();}
+    if(mod&&key==='s'&&pageFor(activeTab()?.url||'')==='word'){e.preventDefault();saveDoc();showToast('Document saved on this device.');}
+  });
+  $('searchEngine').value = (()=>{try{return localStorage.getItem(STORE.engine)||'google';}catch{return 'google';}})();
+  $('searchEngine').addEventListener('change',e=>{try{localStorage.setItem(STORE.engine,e.target.value);}catch{}});
+
+  // Initial app state
+  newTab(); renderDownloads(); renderBookmarks();
+})();
+</script>
+</body>
+</html>
